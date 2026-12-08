@@ -1,6 +1,6 @@
-# Fabric Center — Tie Manufacturing Catalogue
+# Fabric Center — Tie Catalogue
 
-Responsive product catalogue and admin workspace for a tie manufacturer.
+Responsive tie catalogue and admin workspace for Fizaul Fabric, Mahvish Fabric and Saurabh Fabric.
 
 ## Project
 - `frontend/`: React + Vite public website, product pages, catalogue and admin dashboard.
@@ -9,17 +9,33 @@ Responsive product catalogue and admin workspace for a tie manufacturer.
 ## Run locally
 1. Install Node.js 20+ and MongoDB.
 2. Backend: `cd backend && npm install`.
-3. Copy `backend/example.env.env` to `backend/.env`; fill in MongoDB URI, JWT secret, admin email/password and Cloudinary credentials.
+3. Copy `backend/example.env.env` to `backend/.env`; configure MongoDB URI, JWT secret, admin credentials and Cloudinary credentials.
 4. Start backend with `npm run dev` (default API: http://localhost:5000/api/v1).
 5. In another terminal: `cd frontend && npm install`.
 6. Copy `frontend/.env.example` to `frontend/.env`; run `npm run dev` (site: http://localhost:5173).
 7. Admin login: http://localhost:5173/admin — credentials are the values in backend/.env.
 
-## MongoDB collections
-Exactly three application collections are used: `ties`, `catalogues`, and `companydetails`. Admin credentials are configured through environment variables and are not stored in a fourth collection.
+## Seed the live MongoDB database
+The seed is run from the backend and writes directly to the MongoDB database configured by `MONGODB_URI`.
 
-## Product data and images
-The local fallback data is in `frontend/src/data/tie.js`, `detail.js`, and `catalog.js`. Once the API returns records, API data takes precedence. Admin image uploads use Cloudinary; only the resulting secure URL and public ID are stored with the product/company record.
+```bash
+cd backend
+npm install
+npm run seed
+```
+
+The script creates 27 starter tie styles across school/uniform, corporate, satin, jacquard/woven, printed/pattern, custom logo, bow, zipper, clip-on, ascot and event categories. It also creates one quotation-on-request catalogue entry per tie and updates the public company display name to **Fizaul Fabric | Mahvish Fabric | Saurabh Fabric**.
+
+The seed is safe to re-run: stable slugs and catalogue codes are used, and existing seeded product/catalogue records are not overwritten. Review the output summary after execution.
+
+## Important product-data accuracy
+Seed records are starter catalogue entries, not proof of exact stock or approved manufacturing specifications. No prices, material compositions, production MOQs or product photo URLs are invented. Prices display as **On request**. Upload the actual approved product photographs in Admin and confirm dimensions, fabric composition, construction, logo method and order quantities before publishing them as confirmed specifications.
+
+## MongoDB collections
+The application uses three collections: `ties`, `catalogues`, and `companydetails`. Admin credentials are configured through environment variables and are not stored in a fourth collection.
+
+## SEO
+The frontend includes branded page titles/descriptions, canonical URLs, Open Graph/Twitter metadata, Organization structured data, `robots.txt` and a sitemap listing the homepage, catalogue and seeded product routes. Product route metadata is also updated client-side. Because this is a React single-page app, server-side rendering or prerendering may still be needed for consistently rendered per-product metadata in crawlers that do not execute JavaScript.
 
 ## Before production
-Set `NODE_ENV=production`, use a strong unique `JWT_SECRET` and admin password, configure the production `CLIENT_URL` and `VITE_API_URL`, and add the Cloudinary credentials. Never commit a real `.env` file. Review demo fallback products and replace them with approved company data.
+Set `NODE_ENV=production`, use a strong unique `JWT_SECRET` and admin password, configure the production `CLIENT_URL` and `VITE_API_URL`, and add Cloudinary credentials. Never commit a real `.env` file. Verify all contact details, product images, dimensions, material claims and commercial terms with the business before publishing.
