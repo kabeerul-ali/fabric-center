@@ -65,6 +65,7 @@ async function run() {
 
   for (let index = 0; index < tieSeeds.length; index += 1) {
     const [slug,name,category,tieType,fabric,pattern,colour,width,length,ageGroup,fastening,description] = tieSeeds[index];
+    const imageUrl = getTieImage(slug);
     const record = {
       name, slug, sku: `FF-${String(index + 1).padStart(3, "0")}`, category, tieType, fabric,
       fabricType: fabric, construction: "", pattern, design: pattern, colour, width, length,
