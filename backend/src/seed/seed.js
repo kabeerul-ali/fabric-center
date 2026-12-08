@@ -36,7 +36,6 @@ const tieSeeds = [
   ["custom-event-tie","Custom Event Tie","Custom & Promotional Ties","Regular","Polyester","Custom artwork","Custom colour","8 cm","148 cm","Adult","Standard necktie","A made-to-design event tie concept for conferences, campaigns, clubs and special occasions. Artwork and colours are subject to approval."]
 ];
 
-const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 async function run() {
   if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is required in backend/.env");
@@ -86,7 +85,7 @@ async function run() {
         title: tie.name,
         description: `Catalogue entry for ${tie.name}. Confirm final material, dimensions, artwork and order quantity for a quotation.`,
         catalogueCode, tie: tie._id, tieSlug: tie.slug, category: tie.category, fabric: tie.fabric,
-        price: 0, priceUnit: "piece", minimumQuantity: 1, maximumQuantity: null, currency: "INR",
+        price: 0, priceUnit: "piece", minimumQuantity: 0, maximumQuantity: null, currency: "INR",
         effectiveFrom: null, effectiveTo: null,
         notes: "Price on request. No rate or minimum production quantity has been assumed.",
         status: "active", sortOrder: index + 1
