@@ -6,6 +6,25 @@ import Company from "../models/CompanyDetail.js";
 
 dotenv.config();
 
+const tieImageUrls = {
+  striped: "https://images.unsplash.com/photo-1591730087907-00102ab11f34?auto=format&fit=crop&w=1000&q=85",
+  bow: "https://images.unsplash.com/photo-1697335638994-f5f4599f93c6?auto=format&fit=crop&w=1000&q=85",
+  tieInUse: "https://images.unsplash.com/photo-1507092405095-9ed82457290a?auto=format&fit=crop&w=1000&q=85",
+  patterned: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=1000&q=85",
+  bowInUse: "https://images.unsplash.com/photo-1654125993024-21246ad59714?auto=format&fit=crop&w=1000&q=85"
+};
+
+function getTieImage(slug) {
+  if (slug.includes("bow-tie") || slug.includes("bowtie")) {
+    return slug === "bow-tie-classic" ? tieImageUrls.bow : tieImageUrls.bowInUse;
+  }
+  if (slug.includes("stripe")) return tieImageUrls.striped;
+  if (/polka|geometric|floral|jacquard|herringbone|woven|printed/.test(slug)) {
+    return tieImageUrls.patterned;
+  }
+  return tieImageUrls.tieInUse;
+}
+
 const tieSeeds = [
   ["classic-school-satin-tie","Classic School Satin Tie","School & Uniform Ties","Regular","Satin","Plain","Navy Blue","7 cm","145 cm","Adult","Standard necktie","A classic plain satin-look school uniform tie style. Colour, dimensions and school identity can be customised to an approved reference."],
   ["striped-school-uniform-tie","Striped School Uniform Tie","School & Uniform Ties","Regular","Polyester","Striped","Navy Blue / Maroon","7 cm","145 cm","Adult","Standard necktie","A traditional striped uniform tie concept for schools, academies and institutions. Final stripe spacing and colours are confirmed from the buyer's reference."],
@@ -61,7 +80,7 @@ async function run() {
         { label: "Size group", value: ageGroup },
         { label: "Customisation", value: "Confirm design, dimensions and material before order" }
       ],
-      imageUrl: "", images: [], featured: index < 6, status: "active", sortOrder: index + 1
+      imageUrl, images: [imageUrl], featured: index < 6, status: "active", sortOrder: index + 1
     };
     const existing = await Tie.findOne({ slug });
     const tie = await Tie.findOneAndUpdate(
@@ -69,6 +88,18 @@ async function run() {
       { $setOnInsert: record },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
+    // Backfill image fields on records created by an earlier seed run, without
+    // replacing any image that an admin has already uploaded.
+    if (existing && !existing.imageUrl) {
+      tie.imageUrl = imageUrl;
+      tie.images = Array.isArray(existing.images) && existing.images.length
+        ? existing.images
+        : [imageUrl];
+      await tie.save();
+    } else if (existing && (!Array.isArray(existing.images) || existing.images.length === 0)) {
+      tie.images = [existing.imageUrl];
+      await tie.save();
+    }
     if (existing) existingTies += 1; else insertedTies += 1;
     savedTies.push(tie);
   }
@@ -109,7 +140,7 @@ async function run() {
     ties: { inserted: insertedTies, alreadyPresent: existingTies, total: savedTies.length },
     catalogues: { inserted: insertedCatalogues, alreadyPresent: existingCatalogues, total: savedTies.length },
     companyBranding: companyFields.companyName,
-    note: "Images, material composition, prices and production minimums were intentionally left unclaimed. Add approved product photos and confirmed commercial specifications in Admin."
+    note: "Seeded ties now receive representative Unsplash reference photos. Replace them with approved product photography and confirm material composition, prices and production minimums before publishing product-specific claims."
   }, null, 2));
 }
 
