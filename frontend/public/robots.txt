@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fizaul-fabric.netlify.app/sitemap.xml
