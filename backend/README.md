@@ -1,0 +1,2 @@
+# Backend setup
+Use Node 20+ and MongoDB. Run `npm install`, copy `example.env.env` to `.env`, fill all values, then `npm run dev`. API base: `/api/v1`. Public: GET /ties, /ties/:slug, /catalogues, /company. Admin: POST /auth/login, GET /auth/me, CRUD /admin/ties, /admin/catalogues, /admin/company, POST /upload (multipart field image). Exactly three MongoDB collections: ties, catalogues, companydetails. Admin credentials are environment variables, not database records.
