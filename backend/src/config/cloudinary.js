@@ -1,0 +1,1 @@
+import {v2 as cloudinary} from "cloudinary"; import {env} from "./env.js"; const c=env.cloudinary; export const cloudinaryConfigured=Boolean(c.cloudName&&c.apiKey&&c.apiSecret); if(cloudinaryConfigured) cloudinary.config({cloud_name:c.cloudName,api_key:c.apiKey,api_secret:c.apiSecret,secure:true}); export default cloudinary;
